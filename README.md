@@ -16,6 +16,7 @@ A comprehensive accessibility widget that works on **any website** - WordPress, 
 - **Custom Focus Indicators** - Enhanced focus outlines
 - **Text-to-Speech** - Read selected text aloud
 - **Keyboard Shortcuts** - Quick access (Option/Alt + A, C, M, R)
+- **Widget Position** - Move the button between the bottom-left and bottom-right corner
 
 ## Installation
 
@@ -24,8 +25,8 @@ A comprehensive accessibility widget that works on **any website** - WordPress, 
 Add these two lines before the closing `</body>` tag:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@krunalshah/accessibility-widget-standalone@1.0.0/dist/accessibility.css">
-<script src="https://cdn.jsdelivr.net/npm/@krunalshah/accessibility-widget-standalone@1.0.0/dist/standalone.global.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kshah902/accessibility-widget-standalone@v1.6.0/dist/accessibility.css">
+<script src="https://cdn.jsdelivr.net/gh/kshah902/accessibility-widget-standalone@v1.6.0/dist/standalone.global.js"></script>
 ```
 
 ### Option 2: WordPress Plugin

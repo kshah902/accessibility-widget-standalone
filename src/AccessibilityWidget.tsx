@@ -20,6 +20,7 @@ import type {
   TextAlignment,
   ColorBlindnessMode,
   WidgetLanguage,
+  WidgetPosition,
 } from './types'
 import { createTranslator } from './i18n'
 
@@ -792,6 +793,11 @@ export function AccessibilityWidget() {
     { value: '175', label: '175%' },
   ]
 
+  const widgetPositions: { value: WidgetPosition; labelKey: string }[] = [
+    { value: 'bottom-left', labelKey: 'positionLeft' },
+    { value: 'bottom-right', labelKey: 'positionRight' },
+  ]
+
   // Keyboard shortcut modifier key label (⌥ for Mac, Alt for others)
   const modKey = isMac ? '⌥' : 'Alt'
 
@@ -853,7 +859,13 @@ export function AccessibilityWidget() {
       )}
 
       {/* Widget Container */}
-      <div className={styles.container}>
+      <div
+        className={`${styles.container} ${
+          settings.widgetPosition === 'bottom-left'
+            ? 'a11y-widget-position-left'
+            : ''
+        }`.trim()}
+      >
         {/* Trigger Button */}
         <button
           ref={triggerRef}
@@ -948,6 +960,33 @@ export function AccessibilityWidget() {
                           aria-pressed={settings.textSize === size.value}
                         >
                           {size.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Widget Position */}
+                  <div className={styles.section}>
+                    <label className={styles.label}>{t('widgetPosition')}</label>
+                    <div
+                      className={styles.textSizeButtons}
+                      role="group"
+                      aria-label={t('widgetPositionLabel')}
+                    >
+                      {widgetPositions.map((option) => (
+                        <button
+                          key={option.value}
+                          className={`${styles.textSizeButton} ${
+                            settings.widgetPosition === option.value
+                              ? styles.active
+                              : ''
+                          }`}
+                          onClick={() =>
+                            updateSetting('widgetPosition', option.value)
+                          }
+                          aria-pressed={settings.widgetPosition === option.value}
+                        >
+                          {t(option.labelKey)}
                         </button>
                       ))}
                     </div>

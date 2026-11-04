@@ -145,6 +145,12 @@ const translations: Record<WidgetLanguage, Record<TranslationKey, string>> = {
 
     // Open/close
     openSettings: 'Open accessibility settings',
+
+    // Widget placement
+    widgetPosition: 'Widget Position',
+    widgetPositionLabel: 'Accessibility button position',
+    positionLeft: 'Left',
+    positionRight: 'Right',
   },
 
   es: {
@@ -266,6 +272,12 @@ const translations: Record<WidgetLanguage, Record<TranslationKey, string>> = {
     moderate: 'Moderado',
     minor: 'Menor',
     openSettings: 'Abrir ajustes de accesibilidad',
+
+    // Widget placement
+    widgetPosition: 'Posicion del widget',
+    widgetPositionLabel: 'Posicion del boton de accesibilidad',
+    positionLeft: 'Izquierda',
+    positionRight: 'Derecha',
   },
 
   fr: {
@@ -387,6 +399,12 @@ const translations: Record<WidgetLanguage, Record<TranslationKey, string>> = {
     moderate: 'Modere',
     minor: 'Mineur',
     openSettings: "Ouvrir les parametres d'accessibilite",
+
+    // Widget placement
+    widgetPosition: 'Position du widget',
+    widgetPositionLabel: "Position du bouton d'accessibilite",
+    positionLeft: 'Gauche',
+    positionRight: 'Droite',
   },
 
   de: {
@@ -508,6 +526,12 @@ const translations: Record<WidgetLanguage, Record<TranslationKey, string>> = {
     moderate: 'Mittel',
     minor: 'Gering',
     openSettings: 'Barrierefreiheitseinstellungen oeffnen',
+
+    // Widget placement
+    widgetPosition: 'Widget-Position',
+    widgetPositionLabel: 'Position der Barrierefreiheit-Schaltflache',
+    positionLeft: 'Links',
+    positionRight: 'Rechts',
   },
 
   it: {
@@ -629,6 +653,12 @@ const translations: Record<WidgetLanguage, Record<TranslationKey, string>> = {
     moderate: 'Moderato',
     minor: 'Minore',
     openSettings: 'Apri impostazioni di accessibilita',
+
+    // Widget placement
+    widgetPosition: 'Posizione del widget',
+    widgetPositionLabel: 'Posizione del pulsante di accessibilita',
+    positionLeft: 'Sinistra',
+    positionRight: 'Destra',
   },
 
   pt: {
@@ -750,6 +780,12 @@ const translations: Record<WidgetLanguage, Record<TranslationKey, string>> = {
     moderate: 'Moderado',
     minor: 'Menor',
     openSettings: 'Abrir configuracoes de acessibilidade',
+
+    // Widget placement
+    widgetPosition: 'Posicao do widget',
+    widgetPositionLabel: 'Posicao do botao de acessibilidade',
+    positionLeft: 'Esquerda',
+    positionRight: 'Direita',
   },
 
   zh: {
@@ -871,6 +907,12 @@ const translations: Record<WidgetLanguage, Record<TranslationKey, string>> = {
     moderate: '中等',
     minor: '轻微',
     openSettings: '打开无障碍设置',
+
+    // Widget placement
+    widgetPosition: '小部件位置',
+    widgetPositionLabel: '无障碍按钮位置',
+    positionLeft: '左侧',
+    positionRight: '右侧',
   },
 
   ja: {
@@ -992,6 +1034,12 @@ const translations: Record<WidgetLanguage, Record<TranslationKey, string>> = {
     moderate: '中程度',
     minor: '軽微',
     openSettings: 'アクセシビリティ設定を開く',
+
+    // Widget placement
+    widgetPosition: 'ウィジェットの位置',
+    widgetPositionLabel: 'アクセシビリティボタンの位置',
+    positionLeft: '左',
+    positionRight: '右',
   },
 
   ko: {
@@ -1113,6 +1161,12 @@ const translations: Record<WidgetLanguage, Record<TranslationKey, string>> = {
     moderate: '보통',
     minor: '경미',
     openSettings: '접근성 설정 열기',
+
+    // Widget placement
+    widgetPosition: '위젯 위치',
+    widgetPositionLabel: '접근성 버튼 위치',
+    positionLeft: '왼쪽',
+    positionRight: '오른쪽',
   },
 
   ar: {
@@ -1234,6 +1288,12 @@ const translations: Record<WidgetLanguage, Record<TranslationKey, string>> = {
     moderate: 'متوسط',
     minor: 'طفيف',
     openSettings: 'فتح إعدادات إمكانية الوصول',
+
+    // Widget placement
+    widgetPosition: 'موضع الأداة',
+    widgetPositionLabel: 'موضع زر إمكانية الوصول',
+    positionLeft: 'يسار',
+    positionRight: 'يمين',
   },
 
   hi: {
@@ -1355,6 +1415,12 @@ const translations: Record<WidgetLanguage, Record<TranslationKey, string>> = {
     moderate: 'मध्यम',
     minor: 'मामूली',
     openSettings: 'सुलभता सेटिंग्स खोलें',
+
+    // Widget placement
+    widgetPosition: 'विजेट स्थिति',
+    widgetPositionLabel: 'सुलभता बटन की स्थिति',
+    positionLeft: 'बाएं',
+    positionRight: 'दाएं',
   },
 
   bn: {
@@ -1476,6 +1542,12 @@ const translations: Record<WidgetLanguage, Record<TranslationKey, string>> = {
     moderate: 'মাঝারি',
     minor: 'সামান্য',
     openSettings: 'অ্যাক্সেসিবিলিটি সেটিংস খুলুন',
+
+    // Widget placement
+    widgetPosition: 'উইজেট অবস্থান',
+    widgetPositionLabel: 'অ্যাক্সেসিবিলিটি বোতামের অবস্থান',
+    positionLeft: 'বাম',
+    positionRight: 'ডান',
   },
 
   ru: {
@@ -1597,6 +1669,12 @@ const translations: Record<WidgetLanguage, Record<TranslationKey, string>> = {
     moderate: 'Умеренный',
     minor: 'Незначительный',
     openSettings: 'Открыть настройки доступности',
+
+    // Widget placement
+    widgetPosition: 'Положение виджета',
+    widgetPositionLabel: 'Положение кнопки доступности',
+    positionLeft: 'Слева',
+    positionRight: 'Справа',
   },
 }
 

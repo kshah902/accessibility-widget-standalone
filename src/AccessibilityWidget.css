@@ -34,6 +34,21 @@
   direction: ltr;
 }
 
+/* Bottom-left placement.
+   Two classes beat the single-class base rule, and because specificity
+   ignores media queries this also beats the mobile override below without
+   needing !important. right/left are both reset explicitly so the element
+   never ends up anchored to both edges. */
+.a11y-widget-container.a11y-widget-position-left {
+  right: auto;
+  left: 20px;
+}
+
+.a11y-widget-container.a11y-widget-position-left .a11y-widget-panel {
+  right: auto;
+  left: 0;
+}
+
 /* Trigger Button - Neutral blue that works on any site */
 .a11y-widget-trigger {
   width: 56px;
@@ -347,6 +362,11 @@
     width: calc(100vw - 32px);
     right: 0;
     bottom: 66px;
+  }
+
+  .a11y-widget-container.a11y-widget-position-left {
+    right: auto;
+    left: 16px;
   }
 }
 

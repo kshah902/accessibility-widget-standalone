@@ -59,6 +59,9 @@ const defaultSettings: AccessibilitySettings = {
   voiceCommands: false,
   altTextDetection: false,
   autoRemediation: false,
+
+  // v1.6.0
+  widgetPosition: 'bottom-right',
 }
 
 const STORAGE_KEY = 'a11y-settings'
@@ -107,6 +110,9 @@ const classMap: Record<string, string | ((value: any) => string) | null> = {
   voiceCommands: null, // Handled via JS hook
   altTextDetection: null, // Handled via JS hook
   autoRemediation: null, // Handled via JS hook
+
+  // v1.6.0
+  widgetPosition: null, // Widget chrome only, never a body class
 }
 
 const FONTS_STYLESHEET_ID = 'a11y-fonts-stylesheet'
@@ -140,6 +146,10 @@ const getAnnouncementMessage = (
   prevValue?: any
 ): string => {
   switch (key) {
+    case 'widgetPosition':
+      return value === 'bottom-left'
+        ? 'Accessibility button moved to the bottom left'
+        : 'Accessibility button moved to the bottom right'
     case 'textSize':
       return `Text size changed to ${value} percent`
     case 'highContrast':

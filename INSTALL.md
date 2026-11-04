@@ -48,9 +48,9 @@ The plugin loads the widget from the jsDelivr CDN and auto-updates from GitHub r
 Add these tags before `</head>` or before `</body>`:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@krunalshah/accessibility-widget-standalone@latest/dist/accessibility.css" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@krunalshah/accessibility-widget-standalone@latest/dist/accessibility.css"></noscript>
-<script src="https://cdn.jsdelivr.net/npm/@krunalshah/accessibility-widget-standalone@latest/dist/standalone.global.js" data-license-key="AW-YOUR-KEY-HERE"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kshah902/accessibility-widget-standalone@v1.6.0/dist/accessibility.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kshah902/accessibility-widget-standalone@v1.6.0/dist/accessibility.css"></noscript>
+<script src="https://cdn.jsdelivr.net/gh/kshah902/accessibility-widget-standalone@v1.6.0/dist/standalone.global.js" data-license-key="AW-YOUR-KEY-HERE"></script>
 ```
 
 That's it — the widget auto-initializes when the DOM is ready.
@@ -89,7 +89,7 @@ export function AccessibilityWidgetCss() {
     const link = document.createElement('link')
     link.id = 'a11y-widget-css'
     link.rel = 'stylesheet'
-    link.href = 'https://cdn.jsdelivr.net/npm/@krunalshah/accessibility-widget-standalone@latest/dist/accessibility.css'
+    link.href = 'https://cdn.jsdelivr.net/gh/kshah902/accessibility-widget-standalone@v1.6.0/dist/accessibility.css'
     document.head.appendChild(link)
   }, [])
 
@@ -112,7 +112,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {children}
         <Script
-          src="https://cdn.jsdelivr.net/npm/@krunalshah/accessibility-widget-standalone@latest/dist/standalone.global.js"
+          src="https://cdn.jsdelivr.net/gh/kshah902/accessibility-widget-standalone@v1.6.0/dist/standalone.global.js"
           data-license-key="AW-YOUR-KEY-HERE"
           strategy="afterInteractive"
         />
@@ -131,7 +131,7 @@ Set the license key before the script loads:
   {`window.__A11Y_LICENSE_KEY__ = "AW-YOUR-KEY-HERE";`}
 </Script>
 <Script
-  src="https://cdn.jsdelivr.net/npm/@krunalshah/accessibility-widget-standalone@latest/dist/standalone.global.js"
+  src="https://cdn.jsdelivr.net/gh/kshah902/accessibility-widget-standalone@v1.6.0/dist/standalone.global.js"
   strategy="afterInteractive"
 />
 ```
@@ -164,6 +164,20 @@ If you prefer to host the files on your own server instead of using the CDN:
 | "Invalid or expired license key" | Key is for a different domain, or has expired | Generate a new key for the correct domain |
 | Widget not appearing on HTTP | Web Crypto API requires HTTPS | Serve the site over HTTPS (localhost is exempt) |
 | WordPress plugin not updating | Update check blocked | Re-download the latest zip from GitHub releases |
+
+### Moving the widget button
+
+Visitors can move the launcher between the two bottom corners themselves:
+open the panel, and use **Widget Position** (directly under Text Size on the
+Display tab). The choice is saved per visitor in `localStorage` alongside
+every other setting, so it survives navigation and return visits.
+
+Default is the bottom-right corner. **Reset All** returns it there, the same
+as every other setting.
+
+There is no site-wide default setting for this yet. If a site needs to ship
+with the button on the left for everyone, that needs a new config option on
+the script tag, which does not exist today.
 
 ### Keyboard Shortcuts
 

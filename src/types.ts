@@ -8,6 +8,11 @@ export type FocusStyle = 'solid' | 'dashed' | 'dotted'
 export type TextSpacing = 'normal' | 'wide' | 'wider'
 export type SaturationLevel = 'low' | 'normal' | 'high'
 export type TextAlignment = 'default' | 'left' | 'center' | 'right'
+// Which bottom corner the launcher button and its panel sit in. Named for the
+// full corner rather than just 'left'/'right' so adding top corners later does
+// not require migrating stored values.
+export type WidgetPosition = 'bottom-right' | 'bottom-left'
+
 export type WidgetLanguage = 'en' | 'es' | 'fr' | 'de' | 'it' | 'pt' | 'zh' | 'ja' | 'ko' | 'ar' | 'hi' | 'bn' | 'ru'
 
 export interface FocusIndicatorSettings {
@@ -59,6 +64,9 @@ export interface AccessibilitySettings {
   voiceCommands: boolean
   altTextDetection: boolean
   autoRemediation: boolean
+
+  // v1.6.0 — Widget placement
+  widgetPosition: WidgetPosition
 }
 
 // For backwards compatibility - settings that are just booleans

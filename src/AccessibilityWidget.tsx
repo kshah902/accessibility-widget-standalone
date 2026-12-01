@@ -336,6 +336,37 @@ function VirtualKeyboard() {
 }
 
 // Accessibility Statement Modal
+// Shared dialog behaviour for the Statement and Accessibility Check modals.
+// They were plain <div>s: no dialog role, no accessible name, focus left
+// behind on the page, and Escape did nothing. The widget is third-party
+// content on the host site, so it has to meet WCAG 2.1/2.2 AA itself
+// (2.1.1 Keyboard, 2.4.3 Focus Order, 4.1.2 Name, Role, Value).
+function useModalDialog(onClose: () => void) {
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
+
+  useEffect(() => {
+    const previouslyFocused = document.activeElement as HTMLElement | null
+    closeRef.current?.focus()
+    function handleKeydown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        e.stopPropagation()
+        onCloseRef.current()
+      }
+    }
+    document.addEventListener('keydown', handleKeydown, true)
+    return () => {
+      document.removeEventListener('keydown', handleKeydown, true)
+      if (previouslyFocused && document.contains(previouslyFocused)) {
+        previouslyFocused.focus()
+      }
+    }
+  }, [])
+
+  return closeRef
+}
+
 function AccessibilityStatementModal({
   onClose,
   t,
@@ -344,6 +375,7 @@ function AccessibilityStatementModal({
   t: (key: string) => string
 }) {
   const [copied, setCopied] = useState(false)
+  const closeRef = useModalDialog(onClose)
   const domain = typeof window !== 'undefined' ? window.location.hostname : 'example.com'
   const date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
 
@@ -397,10 +429,10 @@ If you encounter any accessibility barriers on our website, please contact us. W
 
   return (
     <div className="a11y-statement-overlay" onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
-      <div className="a11y-statement-modal">
+      <div className="a11y-statement-modal" role="dialog" aria-modal="true" aria-labelledby="a11y-statement-title">
         <div className="a11y-statement-header">
-          <h2>{t('accessibilityStatement')}</h2>
-          <button className="a11y-statement-close" onClick={onClose}>×</button>
+          <h2 id="a11y-statement-title">{t('accessibilityStatement')}</h2>
+          <button ref={closeRef} className="a11y-statement-close" onClick={onClose} aria-label={t('close')}>×</button>
         </div>
         <div className="a11y-statement-content">
           <h3>Accessibility Statement for {domain}</h3>
@@ -442,7 +474,26 @@ If you encounter any accessibility barriers on our website, please contact us. W
   )
 }
 
-// Compliance Report Modal
+// Accessibility Check Modal (formerly labelled "Compliance Report").
+// The FTC's 2025 order against accessiBe (FTC File No. 2223156) targeted
+// claims that an automated widget/scan can make or show a site WCAG compliant.
+// These eight heuristics cover a small slice of WCAG, so the UI must not call
+// the result a compliance report or say "no issues" when none were found.
+// Rough check for any author-provided accessible name. Not a full
+// accname implementation, but avoids flagging icon buttons that are named
+// via aria-labelledby, title, an SVG <title>, or a labelled child.
+function hasAuthorProvidedName(el: Element): boolean {
+  if (el.textContent?.trim()) return true
+  if (el.getAttribute('aria-label')?.trim()) return true
+  if (el.getAttribute('aria-labelledby')?.trim()) return true
+  if (el.getAttribute('title')?.trim()) return true
+  if (el.querySelector('img[alt]:not([alt=""]), [aria-label]:not([aria-label=""]), svg title')) return true
+  return false
+}
+
+const REPORT_DISCLAIMER =
+  'This is a quick automated check of a few common issues. It is not a WCAG conformance or legal compliance assessment; automated tools miss most accessibility barriers, so a manual audit is still needed.'
+
 interface ReportIssue {
   severity: 'critical' | 'serious' | 'moderate' | 'minor'
   message: string
@@ -458,6 +509,7 @@ function ComplianceReportModal({
 }) {
   const [issues, setIssues] = useState<ReportIssue[]>([])
   const [copied, setCopied] = useState(false)
+  const closeRef = useModalDialog(onClose)
 
   useEffect(() => {
     const found: ReportIssue[] = []
@@ -478,7 +530,7 @@ function ComplianceReportModal({
 
     // Check empty buttons
     const emptyButtons = Array.from(document.querySelectorAll('button')).filter(
-      (btn) => !btn.textContent?.trim() && !btn.getAttribute('aria-label') && !btn.querySelector('img[alt]')
+      (btn) => !btn.closest('#a11y-widget-portal') && !hasAuthorProvidedName(btn)
     ).length
     if (emptyButtons > 0) {
       found.push({ severity: 'serious', message: 'Buttons with no accessible name', count: emptyButtons })
@@ -486,7 +538,7 @@ function ComplianceReportModal({
 
     // Check empty links
     const emptyLinks = Array.from(document.querySelectorAll('a[href]')).filter(
-      (a) => !a.textContent?.trim() && !a.getAttribute('aria-label') && !a.querySelector('img[alt]')
+      (a) => !a.closest('#a11y-widget-portal') && !hasAuthorProvidedName(a)
     ).length
     if (emptyLinks > 0) {
       found.push({ severity: 'serious', message: 'Links with no accessible name', count: emptyLinks })
@@ -531,7 +583,7 @@ function ComplianceReportModal({
   const totalIssues = issues.reduce((sum, i) => sum + i.count, 0)
 
   const handleCopy = async () => {
-    const text = `Accessibility Compliance Report - ${window.location.hostname}\nDate: ${new Date().toLocaleDateString()}\n\nTotal issues: ${totalIssues}\n\n${issues.map((i) => `[${i.severity.toUpperCase()}] ${i.message} (${i.count})`).join('\n')}`
+    const text = `Quick Accessibility Check - ${window.location.hostname}\nDate: ${new Date().toLocaleDateString()}\n\nTotal issues: ${totalIssues}\n\n${issues.map((i) => `[${i.severity.toUpperCase()}] ${i.message} (${i.count})`).join('\n')}\n\n${REPORT_DISCLAIMER}`
     try {
       await navigator.clipboard.writeText(text)
       setCopied(true)
@@ -544,10 +596,10 @@ function ComplianceReportModal({
 
   return (
     <div className="a11y-statement-overlay" onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
-      <div className="a11y-statement-modal">
+      <div className="a11y-statement-modal" role="dialog" aria-modal="true" aria-labelledby="a11y-report-title">
         <div className="a11y-statement-header">
-          <h2>{t('complianceReport')}</h2>
-          <button className="a11y-statement-close" onClick={onClose}>×</button>
+          <h2 id="a11y-report-title">{t('complianceReport')}</h2>
+          <button ref={closeRef} className="a11y-statement-close" onClick={onClose} aria-label={t('close')}>×</button>
         </div>
         <div className="a11y-statement-content">
           <div className="a11y-report-summary">
@@ -565,7 +617,7 @@ function ComplianceReportModal({
             </div>
           </div>
           {issues.length === 0 ? (
-            <p style={{ textAlign: 'center', padding: '20px', color: '#059669' }}>No accessibility issues detected.</p>
+            <p style={{ textAlign: 'center', padding: '20px', color: '#047857' }}>None of these quick checks found an issue on this page.</p>
           ) : (
             <div className="a11y-report-issues">
               {issues.map((issue, i) => (
@@ -579,6 +631,7 @@ function ComplianceReportModal({
               ))}
             </div>
           )}
+          <p className="a11y-report-disclaimer">{REPORT_DISCLAIMER}</p>
         </div>
         <div className="a11y-statement-footer">
           <button

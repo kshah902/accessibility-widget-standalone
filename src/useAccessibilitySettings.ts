@@ -943,13 +943,9 @@ export function useAutoRemediation(enabled: boolean) {
         fixes.forEach((fix) => {
           if (fix === 'role') el.removeAttribute('role')
           if (fix === 'tabindex') el.removeAttribute('tabindex')
-          if (fix === 'aria-label') el.removeAttribute('aria-label')
         })
         el.removeAttribute('data-a11y-fixed')
       })
-      if (!document.documentElement.getAttribute('data-a11y-fixed')) {
-        // Only remove lang if we added it
-      }
       setFixCount(0)
       return
     }
@@ -967,32 +963,19 @@ export function useAutoRemediation(enabled: boolean) {
       }
     })
 
-    // Fix empty buttons missing aria-label
-    document.querySelectorAll('button:not([aria-label])').forEach((el) => {
-      if (!el.textContent?.trim() && !el.querySelector('img[alt]')) {
-        el.setAttribute('aria-label', 'Button')
-        const prev = el.getAttribute('data-a11y-fixed')
-        el.setAttribute('data-a11y-fixed', prev ? `${prev},aria-label` : 'aria-label')
-        fixes++
-      }
-    })
-
-    // Fix empty links missing aria-label
-    document.querySelectorAll('a:not([aria-label])').forEach((el) => {
-      if (!el.textContent?.trim() && !el.querySelector('img[alt]')) {
-        el.setAttribute('aria-label', 'Link')
-        const prev = el.getAttribute('data-a11y-fixed')
-        el.setAttribute('data-a11y-fixed', prev ? `${prev},aria-label` : 'aria-label')
-        fixes++
-      }
-    })
-
-    // Fix missing lang attribute on html
-    if (!document.documentElement.getAttribute('lang')) {
-      document.documentElement.setAttribute('lang', 'en')
-      document.documentElement.setAttribute('data-a11y-fixed', 'lang')
-      fixes++
-    }
+    // Deliberately NOT auto-fixed:
+    //  - Empty buttons/links used to get a generic aria-label of "Button" /
+    //    "Link". That gives screen reader users a name with no meaning, hides
+    //    the defect from audits, and overrode valid names that came from a
+    //    title attribute or a child with aria-label (e.g. icon fonts in a
+    //    <span aria-label>). WCAG 2.4.4 / 4.1.2 need a name
+    //    that describes purpose, which only the site author can supply.
+    //  - A missing <html lang> used to be set to "en" unconditionally. On a
+    //    non-English page that makes screen readers announce the content with
+    //    the wrong voice and pronunciation rules (WCAG 3.1.1), which is worse
+    //    than no lang at all. The language must come from the site author.
+    // Both problems are still reported by the Accessibility Check modal so the
+    // site owner can fix them in source.
 
     // Fix missing role="main" on main content
     if (!document.querySelector('[role="main"], main')) {
@@ -1007,14 +990,29 @@ export function useAutoRemediation(enabled: boolean) {
 
     setFixCount(fixes)
 
+    // role="button" + tabindex promises keyboard operation (WCAG 2.1.1).
+    // A native <button> activates on Enter and Space; an onclick <div> does
+    // not, so without this the "fix" made the element focusable but still
+    // impossible to activate from the keyboard.
+    function handleRemediatedKeydown(e: KeyboardEvent) {
+      if (e.key !== 'Enter' && e.key !== ' ') return
+      const target = e.target as HTMLElement | null
+      if (!target || target.getAttribute('role') !== 'button') return
+      const fixed = target.getAttribute('data-a11y-fixed')?.split(',') || []
+      if (!fixed.includes('role')) return
+      e.preventDefault()
+      target.click()
+    }
+    document.addEventListener('keydown', handleRemediatedKeydown)
+
     return () => {
+      document.removeEventListener('keydown', handleRemediatedKeydown)
       document.querySelectorAll('[data-a11y-fixed]').forEach((el) => {
         const fixList = el.getAttribute('data-a11y-fixed')?.split(',') || []
         fixList.forEach((fix) => {
           if (fix === 'role') el.removeAttribute('role')
           if (fix === 'tabindex') el.removeAttribute('tabindex')
           if (fix === 'aria-label') el.removeAttribute('aria-label')
-          if (fix === 'lang') el.removeAttribute('lang')
         })
         el.removeAttribute('data-a11y-fixed')
       })

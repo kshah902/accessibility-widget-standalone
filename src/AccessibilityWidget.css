@@ -1038,6 +1038,13 @@ body.a11y-high-contrast .a11y-widget-heading-item:hover {
   white-space: nowrap;
 }
 
+.a11y-report-disclaimer {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #4b5563;
+}
+
 .a11y-report-summary {
   display: flex;
   gap: 12px;

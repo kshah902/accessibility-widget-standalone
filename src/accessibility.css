@@ -73,6 +73,16 @@ body.a11y-text-175 h4 { font-size: 2.1em !important; }
 body.a11y-text-175 h5 { font-size: 1.75em !important; }
 body.a11y-text-175 h6 { font-size: 1.575em !important; }
 
+/* The percentages above are relative to the parent, so p > a > span would be
+   enlarged three times over. A direct child of an element that has already been
+   enlarged keeps its parent's size instead.
+   The explicit * matters: the build's minifier strips whitespace before ':',
+   which would otherwise turn this descendant selector into a compound one. */
+body:is(.a11y-text-125, .a11y-text-150, .a11y-text-175)
+  *:is(p, span, li, td, th, label, a, h1, h2, h3, h4, h5, h6)
+  > *:is(p, span, li, label, a) {
+  font-size: 100% !important;
+}
 
 /* Preserve images from text size changes */
 body.a11y-text-125 img,
@@ -593,10 +603,15 @@ body.a11y-custom-bg-color footer:not(.a11y-widget-container *):not(#a11y-widget-
   display: flex;
   gap: 4px;
   justify-content: center;
+  width: 100%;
 }
 
 .a11y-vk-key {
-  min-width: 36px;
+  /* Shrinks to fit narrow screens, but never below the 24px target minimum
+     (WCAG 2.2 SC 2.5.8). */
+  box-sizing: border-box;
+  flex: 0 1 36px;
+  min-width: 24px;
   height: 36px;
   border: 1px solid #9ca3af;
   border-radius: 6px;
@@ -610,7 +625,7 @@ body.a11y-custom-bg-color footer:not(.a11y-widget-container *):not(#a11y-widget-
   justify-content: center;
   user-select: none;
   transition: background 0.1s;
-  padding: 0 8px;
+  padding: 0 2px;
 }
 
 .a11y-vk-key:hover {
@@ -622,12 +637,13 @@ body.a11y-custom-bg-color footer:not(.a11y-widget-container *):not(#a11y-widget-
 }
 
 .a11y-vk-key.a11y-vk-wide {
-  min-width: 64px;
+  flex-basis: 64px;
+  min-width: 44px;
   font-size: 12px;
 }
 
 .a11y-vk-key.a11y-vk-space {
-  min-width: 200px;
+  flex-basis: 200px;
 }
 
 .a11y-vk-close {
@@ -644,6 +660,17 @@ body.a11y-custom-bg-color footer:not(.a11y-widget-container *):not(#a11y-widget-
 
 .a11y-vk-close:hover {
   color: #1f2937;
+}
+
+/* Reserve room for the keyboard so it never hides the focused element
+   (WCAG 2.2 SC 2.4.11). Height is measured in VirtualKeyboard. */
+html.a11y-vk-open {
+  scroll-padding-bottom: calc(var(--a11y-vk-height, 0px) + 16px) !important;
+}
+
+.a11y-vk-spacer {
+  clear: both;
+  height: var(--a11y-vk-height, 0px);
 }
 
 /* -------------------------------------------------------------------------

@@ -120,6 +120,26 @@ function Announcer({ message }: { message: string }) {
   )
 }
 
+// Move both the viewport and keyboard focus to an element on the host page.
+// Headings aren't focusable, so a bare focus() on one is a silent no-op that
+// leaves keyboard and screen reader users stuck in the widget (WCAG 2.4.3).
+function jumpToElement(element: HTMLElement) {
+  const reduceMotion =
+    document.body.classList.contains('a11y-reduce-motion') ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  element.focus({ preventScroll: true })
+  if (document.activeElement !== element) {
+    // Temporary: removed on blur so the host page's markup is left as it was.
+    element.setAttribute('tabindex', '-1')
+    element.addEventListener('blur', () => element.removeAttribute('tabindex'), {
+      once: true,
+    })
+    element.focus({ preventScroll: true })
+  }
+  element.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
+}
+
 // Headings Navigator Component
 function HeadingsNavigator({
   onBack,
@@ -145,11 +165,6 @@ function HeadingsNavigator({
     setHeadings(list)
   }, [])
 
-  const jumpTo = (element: HTMLElement) => {
-    element.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    element.focus()
-  }
-
   return (
     <>
       <button className="a11y-widget-back-button" onClick={onBack}>
@@ -166,7 +181,7 @@ function HeadingsNavigator({
               <button
                 className="a11y-widget-heading-item"
                 data-level={h.level}
-                onClick={() => jumpTo(h.element)}
+                onClick={() => jumpToElement(h.element)}
               >
                 <span className="a11y-widget-heading-level">H{h.level}</span>
                 {h.text}
@@ -205,11 +220,6 @@ function LinksNavigator({
     setLinks(result)
   }, [])
 
-  const jumpTo = (element: HTMLElement) => {
-    element.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    element.focus()
-  }
-
   return (
     <>
       <button className="a11y-widget-back-button" onClick={onBack}>
@@ -221,7 +231,7 @@ function LinksNavigator({
         <ul className="a11y-widget-headings-list" role="list">
           {links.map((link, i) => (
             <li key={i}>
-              <button className="a11y-widget-heading-item" onClick={() => jumpTo(link.element)}>
+              <button className="a11y-widget-heading-item" onClick={() => jumpToElement(link.element)}>
                 {link.text}
               </button>
             </li>
@@ -235,6 +245,36 @@ function LinksNavigator({
 // Virtual Keyboard Component
 function VirtualKeyboard() {
   const [isShift, setIsShift] = useState(false)
+  const keyboardRef = useRef<HTMLDivElement>(null)
+
+  // The keyboard is fixed to the bottom of the viewport, so without reserving
+  // space for it, it completely covers focused fields near the bottom of the
+  // page (WCAG 2.2 SC 2.4.11 Focus Not Obscured) and the widget's own launcher.
+  // accessibility.css uses this height for scroll-padding and offsets.
+  useEffect(() => {
+    const keyboard = keyboardRef.current
+    if (!keyboard) return
+    const root = document.documentElement
+
+    // Lets the end of the page scroll clear of the keyboard.
+    const spacer = document.createElement('div')
+    spacer.className = 'a11y-vk-spacer'
+    spacer.setAttribute('aria-hidden', 'true')
+    document.body.appendChild(spacer)
+
+    const updateHeight = () =>
+      root.style.setProperty('--a11y-vk-height', `${keyboard.offsetHeight}px`)
+    updateHeight()
+    root.classList.add('a11y-vk-open')
+    window.addEventListener('resize', updateHeight)
+
+    return () => {
+      window.removeEventListener('resize', updateHeight)
+      spacer.remove()
+      root.classList.remove('a11y-vk-open')
+      root.style.removeProperty('--a11y-vk-height')
+    }
+  }, [])
 
   const rows = [
     ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'],
@@ -295,12 +335,14 @@ function VirtualKeyboard() {
   }, [typeKey])
 
   return (
-    <div className="a11y-virtual-keyboard" role="toolbar" aria-label="Virtual keyboard">
+    <div ref={keyboardRef} className="a11y-virtual-keyboard" role="toolbar" aria-label="Virtual keyboard">
       {rows.map((row, ri) => (
         <div key={ri} className="a11y-vk-row">
           {ri === 3 && (
             <button
               className={`a11y-vk-key a11y-vk-wide${isShift ? ' a11y-widget-active' : ''}`}
+              aria-pressed={isShift}
+              onMouseDown={(e) => e.preventDefault()}
               onClick={() => setIsShift(!isShift)}
             >
               Shift
@@ -317,7 +359,7 @@ function VirtualKeyboard() {
             </button>
           ))}
           {ri === 3 && (
-            <button className="a11y-vk-key a11y-vk-wide" onMouseDown={(e) => e.preventDefault()} onClick={handleBackspace}>
+            <button className="a11y-vk-key a11y-vk-wide" onMouseDown={(e) => e.preventDefault()} onClick={handleBackspace} aria-label="Backspace">
               ←
             </button>
           )}
@@ -1099,6 +1141,7 @@ export function AccessibilityWidget() {
                           <button
                             className="a11y-widget-color-reset"
                             onClick={() => setCustomTextColor('')}
+                            aria-label={`${t('resetColor')}: ${t('textColor')}`}
                           >
                             {t('resetColor')}
                           </button>
@@ -1116,6 +1159,7 @@ export function AccessibilityWidget() {
                           <button
                             className="a11y-widget-color-reset"
                             onClick={() => setCustomTitleColor('')}
+                            aria-label={`${t('resetColor')}: ${t('titleColor')}`}
                           >
                             {t('resetColor')}
                           </button>
@@ -1133,6 +1177,7 @@ export function AccessibilityWidget() {
                           <button
                             className="a11y-widget-color-reset"
                             onClick={() => setCustomBgColor('')}
+                            aria-label={`${t('resetColor')}: ${t('bgColor')}`}
                           >
                             {t('resetColor')}
                           </button>

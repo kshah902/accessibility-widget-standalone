@@ -49,6 +49,12 @@
   left: 0;
 }
 
+/* Sit above the virtual keyboard, otherwise it covers the launcher and a
+   mouse or touch user has no way to switch the keyboard off again. */
+html.a11y-vk-open .a11y-widget-container {
+  bottom: calc(var(--a11y-vk-height, 0px) + 20px);
+}
+
 /* Trigger Button - Neutral blue that works on any site */
 .a11y-widget-trigger {
   width: 56px;
@@ -92,13 +98,16 @@
   bottom: 70px;
   right: 0;
   width: 320px;
-  max-height: calc(100vh - 120px);
+  max-height: calc(100vh - 120px - var(--a11y-vk-height, 0px));
   background: #ffffff;
   border-radius: 16px;
   box-shadow:
     0 10px 40px rgba(0, 0, 0, 0.2),
     0 0 0 1px rgba(0, 0, 0, 0.08);
-  overflow: hidden;
+  /* Scrolls when the viewport is short (small phones, browser zoom), so the
+     footer stays reachable instead of being clipped (WCAG 1.4.4). */
+  overflow-x: hidden;
+  overflow-y: auto;
   animation: a11y-widget-slideUp 0.2s ease-out;
 }
 
@@ -278,7 +287,7 @@
   position: relative;
   width: 44px;
   height: 24px;
-  background: #d1d5db;
+  background: #6b7280; /* 4.8:1 on white, WCAG 1.4.11 */
   border: none;
   border-radius: 12px;
   cursor: pointer;
@@ -344,6 +353,25 @@
   outline: none;
   border-color: #2563eb;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* Keyboard focus. The per-control :focus rules above only recolour a border or
+   add a faint glow, which is invisible on controls that are already blue (e.g.
+   the selected text size). One consistent ring for every control. */
+.a11y-widget-container button:focus-visible,
+.a11y-widget-container input:focus-visible,
+.a11y-widget-container select:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+.a11y-widget-container button.a11y-widget-tab:focus-visible {
+  outline-offset: -3px;
+}
+
+/* On the blue header */
+.a11y-widget-container button.a11y-widget-closeButton:focus-visible {
+  outline-color: #ffffff;
 }
 
 /* Mobile Responsive */
@@ -841,12 +869,15 @@ body.a11y-high-contrast .a11y-widget-heading-item:hover {
 }
 
 .a11y-widget-color-reset {
+  /* WCAG 2.2 SC 2.5.8 Target Size (Minimum) */
+  min-width: 24px;
+  min-height: 24px;
   font-size: 10px;
   color: #2563eb;
   background: none;
   border: none;
   cursor: pointer;
-  padding: 0;
+  padding: 0 4px;
   text-decoration: underline;
 }
 
@@ -970,7 +1001,7 @@ body.a11y-high-contrast .a11y-widget-heading-item:hover {
 }
 
 .a11y-statement-copy.a11y-copied {
-  background: #059669;
+  background: #047857;
 }
 
 /* -------------------------------------------------------------------------
@@ -1003,25 +1034,25 @@ body.a11y-high-contrast .a11y-widget-heading-item:hover {
 
 .a11y-report-severity.a11y-severity-critical {
   background: #fef2f2;
-  color: #dc2626;
+  color: #b91c1c;
   border: 1px solid #fecaca;
 }
 
 .a11y-report-severity.a11y-severity-serious {
   background: #fff7ed;
-  color: #ea580c;
+  color: #9a3412;
   border: 1px solid #fed7aa;
 }
 
 .a11y-report-severity.a11y-severity-moderate {
   background: #fefce8;
-  color: #ca8a04;
+  color: #854d0e;
   border: 1px solid #fef08a;
 }
 
 .a11y-report-severity.a11y-severity-minor {
   background: #f0fdf4;
-  color: #16a34a;
+  color: #166534;
   border: 1px solid #bbf7d0;
 }
 
